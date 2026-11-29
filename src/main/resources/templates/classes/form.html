@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Classe')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container" style="max-width: 640px">
+    <h2 th:text="${classe.id == null} ? 'Ajouter une classe' : 'Modifier une classe'"></h2>
+
+    <form th:action="@{/classes/save}" th:object="${classe}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input type="text" th:field="*{nom}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Niveau</label>
+            <select th:field="*{niveau}" class="form-select" required>
+                <option value="">-- Choisir --</option>
+                <option value="Petite">Petite section</option>
+                <option value="Moyenne">Moyenne section</option>
+                <option value="Grande">Grande section</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">Enregistrer</button>
+        <a th:href="@{/classes}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+</body>
+</html>

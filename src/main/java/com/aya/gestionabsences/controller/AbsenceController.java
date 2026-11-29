@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -23,7 +23,8 @@ public class AbsenceController {
 
     @GetMapping
     public String liste(@RequestParam(name = "etudiantId", required = false) Long etudiantId,
-                        @RequestParam(name = "date", required = false) LocalDate date,
+                        @RequestParam(name = "date", required = false)
+                        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
                         Model model) {
         List<Absence> absences;
         if (etudiantId != null) {

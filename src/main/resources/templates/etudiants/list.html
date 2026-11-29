@@ -1,27 +1,71 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Etudiants</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Etudiants')}"></head>
 <body>
-<h1>Etudiants</h1>
+<div th:replace="~{fragments/layout :: navbar}"></div>
 
-<form th:action="@{/logout}" method="post">
-    <button type="submit">Se deconnecter</button>
-</form>
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Liste des etudiants</h2>
+        <a th:if="${isAdmin}" th:href="@{/etudiants/nouveau}" class="btn btn-primary">+ Ajouter un etudiant</a>
+    </div>
 
-<table border="1" cellpadding="6">
-    <tr>
-        <th>Nom</th>
-        <th>Prenom</th>
-        <th>Classe</th>
-    </tr>
-    <tr th:each="e : ${etudiants}">
-        <td th:text="${e.nom}"></td>
-        <td th:text="${e.prenom}"></td>
-        <td th:text="${e.classe != null} ? ${e.classe.nom} : '-'"></td>
-    </tr>
-</table>
+    <form th:action="@{/etudiants}" method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="mc" th:value="${mc}" class="form-control"
+                   placeholder="Rechercher par nom ou prenom">
+        </div>
+        <div class="col-md-4">
+            <select name="classeId" class="form-select">
+                <option value="">Toutes les classes</option>
+                <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.nom}"
+                        th:selected="${classeId != null and classeId == c.id}"></option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-secondary">Filtrer</button>
+            <a th:href="@{/etudiants}" class="btn btn-outline-secondary">Reinitialiser</a>
+        </div>
+    </form>
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Nom</th>
+            <th>Prenom</th>
+            <th>Date de naissance</th>
+            <th>Classe</th>
+            <th>Parent</th>
+            <th>Telephone</th>
+            <th style="width: 280px">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${etudiants}">
+            <td th:text="${e.id}"></td>
+            <td th:text="${e.nom}"></td>
+            <td th:text="${e.prenom}"></td>
+            <td th:text="${e.dateNaissance}"></td>
+            <td th:text="${e.classe != null ? e.classe.nom : '-'}"></td>
+            <td th:text="${e.nomParent}"></td>
+            <td th:text="${e.telParent}"></td>
+            <td>
+                <a th:href="@{/absences(etudiantId=${e.id})}" class="btn btn-sm btn-info">Absences</a>
+                <a th:if="${isAdmin}" th:href="@{/etudiants/modifier/{id}(id=${e.id})}"
+                   class="btn btn-sm btn-warning">Modifier</a>
+                <form th:if="${isAdmin}" th:action="@{/etudiants/supprimer/{id}(id=${e.id})}"
+                      method="post" class="d-inline"
+                      onsubmit="return confirm('Supprimer cet etudiant et toutes ses absences ?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(etudiants)}">
+            <td colspan="8" class="text-center text-muted">Aucun etudiant trouve.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
 </body>
 </html>

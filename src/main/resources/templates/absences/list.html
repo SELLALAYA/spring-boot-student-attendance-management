@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Absences')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Liste des absences</h2>
+        <a th:href="@{/absences/nouvelle}" class="btn btn-primary">+ Enregistrer une absence</a>
+    </div>
+
+    <form th:action="@{/absences}" method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <select name="etudiantId" class="form-select">
+                <option value="">Tous les etudiants</option>
+                <option th:each="e : ${etudiants}" th:value="${e.id}"
+                        th:text="${e.nom + ' ' + e.prenom}"
+                        th:selected="${etudiantId != null and etudiantId == e.id}"></option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input type="date" name="date" th:value="${date}" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-secondary">Filtrer</button>
+            <a th:href="@{/absences}" class="btn btn-outline-secondary">Reinitialiser</a>
+        </div>
+    </form>
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Etudiant</th>
+            <th>Justifiee</th>
+            <th>Motif</th>
+            <th style="width: 200px">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${absences}">
+            <td th:text="${a.id}"></td>
+            <td th:text="${a.dateAbsence}"></td>
+            <td th:text="${a.etudiant != null ? a.etudiant.nom + ' ' + a.etudiant.prenom : '-'}"></td>
+            <td>
+                <span th:if="${a.justifiee}" class="badge bg-success">Oui</span>
+                <span th:unless="${a.justifiee}" class="badge bg-danger">Non</span>
+            </td>
+            <td th:text="${a.motif}"></td>
+            <td>
+                <a th:href="@{/absences/modifier/{id}(id=${a.id})}" class="btn btn-sm btn-warning">Modifier</a>
+                <form th:if="${isAdmin}" th:action="@{/absences/supprimer/{id}(id=${a.id})}"
+                      method="post" class="d-inline"
+                      onsubmit="return confirm('Supprimer cette absence ?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(absences)}">
+            <td colspan="6" class="text-center text-muted">Aucune absence trouvee.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
