@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion</title>
+</head>
+<body>
+<h1>Gestion des absences - Connexion</h1>
+
+<p th:if="${param.error}" style="color:red">Identifiant ou mot de passe incorrect.</p>
+<p th:if="${param.logout}" style="color:green">Vous etes deconnecte.</p>
+
+<form th:action="@{/login}" method="post">
+    <p><label>Utilisateur : <input type="text" name="username" autofocus></label></p>
+    <p><label>Mot de passe : <input type="password" name="password"></label></p>
+    <button type="submit">Se connecter</button>
+</form>
+</body>
+</html>
